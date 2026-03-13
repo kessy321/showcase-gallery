@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>aura · product gallery</title>
+    <style>
+        /* ===== RESET & VARIABLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.4s ease, color 0.2s ease;
+            padding: 1.5rem;
+        }
+
+        /* light theme (default) */
+        body.light {
+            background: #f4f6fb;
+            color: #1e1e2f;
+        }
+
+        body.light .card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 35px -10px rgba(0, 10, 30, 0.15);
+        }
+
+        body.light .card-badge {
+            background: #2b2b4b;
+            color: #edeef5;
+        }
+
+        body.light .price {
+            color: #1e2b4f;
+        }
+
+        body.light .btn {
+            background: #1e1e2f;
+            color: white;
+            border: 1px solid #2f2f4a;
+        }
+
+        body.light .btn:hover {
+            background: #313155;
+        }
+
+        /* dark theme */
+        body.dark {
+            background: #12121c;
+            color: #e3e3f0;
+        }
+
+        body.dark .card {
+            background: rgba(25, 25, 40, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(80, 80, 140, 0.3);
+            box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        body.dark .card-badge {
+            background: #c3c3fe;
+            color: #12121c;
+        }
+
+        body.dark .price {
+            color: #c3c3fe;
+        }
+
+        body.dark .btn {
+            background: #2c2c55;
+            color: #f0f0ff;
+            border: 1px solid #5a5a9a;
+        }
+
+        body.dark .btn:hover {
+            background: #3d3d70;
+        }
+
+        /* ===== GALLERY CONTAINER ===== */
+        .gallery {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: stretch;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 2rem auto;
+        }
+
+        /* ===== CARD ===== */
+        .card {
+            flex: 1 1 260px;
+            max-width: 320px;
+            border-radius: 2rem;
+            padding: 1.8rem 1.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            transition: transform 0.25s ease, box-shadow 0.35s, background 0.2s;
+            cursor: default;
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            /* hidden until fadeIn */
+            transform: translateY(18px);
+            animation: fadeUp 0.7s cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
+        }
+
+        /* staggered animation */
+        .card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .card:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .card:nth-child(3) {
+            animation-delay: 0.5s;
+        }
+
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* hover effect lift + glow */
+        .card:hover {
+            transform: translateY(-10px) scale(1.01);
+            box-shadow: 0 32px 50px -15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* image placeholder with gradient / icon */
+        .card-image {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 1.5rem;
+            background: linear-gradient(145deg, #a5b8ff, #6c79b0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.8rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 1.4rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark .card-image {
+            background: linear-gradient(145deg, #42427a, #24244b);
+            color: #dbdbfa;
+        }
+
+        .card:hover .card-image {
+            border-radius: 2rem;
+            transform: scale(0.98);
+            filter: brightness(1.08);
+        }
+
+        /* product badge */
+        .card-badge {
+            display: inline-block;
+            padding: 0.35rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            margin-bottom: 1rem;
+            transition: background 0.2s;
+        }
+
+        /* title & description */
+        .card-title {
+            font-size: 1.7rem;
+            font-weight: 600;
+            line-height: 1.2;
+            margin-bottom: 0.4rem;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        /* price row */
+        .price-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: auto;
+        }
+
+        .price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            transition: color 0.2s;
+        }
+
+        .btn {
+            padding: 0.6rem 1.4rem;
+            border-radius: 3rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: default;
+            /* not interactive – just style */
+            transition: 0.15s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(4px);
+        }
+
+        /* theme toggle button */
+        .theme-toggle {
+            position: fixed;
+            top: 24px;
+            right: 30px;
+            background: transparent;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            z-index: 50;
+            width: 56px;
+            height: 56px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            transition: 0.25s;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        body.light .theme-toggle {
+            background: rgba(240, 240, 255, 0.6);
+            color: #1d1d3b;
+        }
+
+        body.dark .theme-toggle {
+            background: rgba(20, 20, 35, 0.7);
+            color: #ffecb3;
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(15deg) scale(1.05);
+        }
+
+        /* fade in for toggle as well (no extra animation needed) */
+        footer {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.8rem;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body class="light">
+    <button class="theme-toggle" id="themeToggle" aria-label="Switch theme">🌙</button>
+
+    <main class="gallery">
+        <!-- CARD 1 -->
+        <div class="card" data-testid="card-1">
+            <div class="card-image" aria-hidden="true">⌚</div>
+            <span class="card-badge">limited</span>
+            <h2 class="card-title">Aura chrono</h2>
+            <p class="card-desc">Titanium weave, solar dial & sapphire glass.</p>
+            <div class="price-row">
+                <span class="price">$429</span>
+                <span class="btn">view →</span>
+            </div>
+        </div>
+
+        <!-- CARD 2 -->
+        <div class="card" data-testid="card-2">
+            <div class="card-image" aria-hidden="true">🎧</div>
+            <span class="card-badge">studio</span>
+            <h2 class="card-title">Aura buds</h2>
+            <p class="card-desc">Adaptive ANC, 32h battery, spatial audio.</p>
+            <div class="price-row">
+                <span class="price">$179</span>
+                <span class="btn">view →</span>
+            </div>
+        </div>
+
+        <!-- CARD 3 -->
+        <div class="card" data-testid="card-3">
+            <div class="card-image" aria-hidden="true">📷</div>
+            <span class="card-badge">pro</span>
+            <h2 class="card-title">Aura lens</h2>
+            <p class="card-desc">Dual‑pixel 50mm f/1.8, weather‑sealed.</p>
+            <div class="price-row">
+                <span class="price">$649</span>
+                <span class="btn">view →</span>
+            </div>
+        </div>
+    </main>
+
+    <footer>fade · hover · toggle</footer>
+
+    <script>
+        (function () {
+            // wait for DOM + any fade animation (no action needed, already applied)
+            const toggleBtn = document.getElementById('themeToggle');
+            const body = document.body;
+
+            // helper to update icon & text (moon/sun)
+            function updateToggleIcon() {
+                if (body.classList.contains('dark')) {
+                    toggleBtn.textContent = '☀️';    // sun for light mode switch (indicates current is dark)
+                } else {
+                    toggleBtn.textContent = '🌙';     // moon for dark mode switch
+                }
+            }
+
+            // initial set (light)
+            updateToggleIcon();
+
+            // toggle theme on click
+            toggleBtn.addEventListener('click', () => {
+                if (body.classList.contains('light')) {
+                    body.classList.remove('light');
+                    body.classList.add('dark');
+                } else {
+                    body.classList.remove('dark');
+                    body.classList.add('light');
+                }
+                updateToggleIcon();
+                // optional small haptic feedback simulation: no need
+            });
+
+            // ensure any focus remains accessible
+            console.log('gallery ready — 3 cards, fade-in, hover & theme toggle');
+        })();
+    </script>
+
+    <!-- guarantee that even if script fails or user has no js, theme toggle works? but we need js anyway -->
+    <noscript>
+        <div style="padding:1rem;background:tomato;">JavaScript recommended for theme toggle</div>
+    </noscript>
+</body>
+
+</html>
